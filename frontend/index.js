@@ -12,7 +12,6 @@ import './style.css';
 function Heatmap() {
     const base = useBase();
     const table = base.tables[0]; // Every base has at least one table
-    const records = useRecords(table);
     const {colorScheme} = useColorScheme();
 
     const {customPropertyValueByKey} = useCustomProperties(
@@ -23,6 +22,9 @@ function Heatmap() {
     const xAxisField = customPropertyValueByKey['heatmap_x_axis'];
     const yAxisField = customPropertyValueByKey['heatmap_y_axis'];
     const valueField = customPropertyValueByKey['heatmap_value'];
+    const records = useRecords(table, {
+        fields: [xAxisField, yAxisField, valueField].filter(Boolean),
+    });
 
     if (!xAxisField || !yAxisField || !valueField) {
         return (
@@ -50,15 +52,17 @@ function Heatmap() {
 
     // Find the maximum value for color scaling
     const maxValue = Math.max(
-        ...Object.values(recordsGroupedByYAxis).map(_records =>
+        ...Object.values(recordsGroupedByYAxis).map((_records) =>
             Math.max(
-                ...Object.values(_records).map(record => Math.abs(record.getCellValue(valueField))),
+                ...Object.values(_records).map((record) =>
+                    Math.abs(record.getCellValue(valueField)),
+                ),
             ),
         ),
     );
 
     // Define a function to calculate color based on population change
-    const getColor = value => {
+    const getColor = (value) => {
         const isDarkMode = colorScheme === 'dark';
         const alpha = 0.2 + 0.8 * (Math.abs(value) / maxValue);
 
@@ -72,7 +76,7 @@ function Heatmap() {
     };
 
     const xAxisValues = Array.from(
-        new Set(records.map(record => record.getCellValueAsString(xAxisField))),
+        new Set(records.map((record) => record.getCellValueAsString(xAxisField))),
     ).sort();
     const yAxisValues = Object.keys(recordsGroupedByYAxis).sort();
 
@@ -81,7 +85,7 @@ function Heatmap() {
             <thead>
                 <tr>
                     <th>&nbsp;</th>
-                    {xAxisValues.map(xAxisValue => {
+                    {xAxisValues.map((xAxisValue) => {
                         return (
                             <th
                                 key={xAxisValue}
@@ -102,13 +106,13 @@ function Heatmap() {
                 </tr>
             </thead>
             <tbody>
-                {yAxisValues.map(yAxisValue => (
+                {yAxisValues.map((yAxisValue) => (
                     <tr key={yAxisValue}>
                         <td style={{textAlign: 'center'}}>{yAxisValue}</td>
-                        {xAxisValues.map(xAxisValue => {
+                        {xAxisValues.map((xAxisValue) => {
                             const _records = recordsGroupedByYAxis[yAxisValue];
                             const record = _records.find(
-                                record => record.getCellValueAsString(xAxisField) === xAxisValue,
+                                (record) => record.getCellValueAsString(xAxisField) === xAxisValue,
                             );
                             const value = (record && record.getCellValue(valueField)) ?? 0;
                             const cellColor = getColor(value);
@@ -148,21 +152,21 @@ function getCustomProperties(base) {
             label: 'X Axis',
             type: 'field',
             table,
-            possibleValues: table.fields.filter(field => fieldTypesForAxes.has(field.type)),
+            possibleValues: table.fields.filter((field) => fieldTypesForAxes.has(field.type)),
         },
         {
             key: 'heatmap_y_axis',
             label: 'Y Axis',
             type: 'field',
             table,
-            possibleValues: table.fields.filter(field => fieldTypesForAxes.has(field.type)),
+            possibleValues: table.fields.filter((field) => fieldTypesForAxes.has(field.type)),
         },
         {
             key: 'heatmap_value',
             label: 'Value',
             type: 'field',
             table,
-            possibleValues: table.fields.filter(field => fieldTypesForValue.has(field.type)),
+            possibleValues: table.fields.filter((field) => fieldTypesForValue.has(field.type)),
         },
     ];
 }

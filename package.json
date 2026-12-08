@@ -1,11 +1,11 @@
 {
     "name": "@airtable/heatmap-interface-block",
-    "version": "0.0.2",
+    "version": "0.1.0",
     "scripts": {
         "lint": "eslint frontend"
     },
     "dependencies": {
-        "@airtable/blocks": "interface-alpha",
+        "@airtable/blocks": "latest",
         "react": "^19.1.0",
         "react-dom": "^19.1.0"
     },
